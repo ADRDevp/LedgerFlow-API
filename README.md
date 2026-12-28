@@ -1,111 +1,140 @@
 <div align="center">
+  <h1>LedgerFlow API</h1>
+  <p><strong>Motor Contable Multi-Moneda (Double-Entry Ledger), Transferencias Idempotentes y Gateway FX en Java 21 + Spring Boot</strong></p>
 
-# LedgerFlow API
+  <p>
+    <a href="https://ledgerflow-api-3fdg.onrender.com/">
+      <img src="https://img.shields.io/badge/Live_API_%2F_Swagger-ledgerflow--api.onrender.com-0284C7?style=for-the-badge&logo=swagger&logoColor=white" alt="Live API y Swagger UI" />
+    </a>
+    <a href="https://github.com/ADRDevp/LedgerFlow">
+      <img src="https://img.shields.io/badge/Repositorio-GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="Repositorio GitHub" />
+    </a>
+    <a href="./docs/ARCHITECTURE.md">
+      <img src="https://img.shields.io/badge/Arquitectura-ADRs_%26_Mermaid-10B981?style=for-the-badge" alt="Arquitectura y ADRs" />
+    </a>
+  </p>
 
-**API backend 100 % Java 21 + Spring Boot de arquitectura financiera: motor contable multi-moneda de partida doble, idempotencia SHA-256, concurrencia segura, FX resiliente y webhooks firmados HMAC-SHA256.**
-
-![Java 21](https://img.shields.io/badge/Java-21_LTS-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.16-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![Spring Security](https://img.shields.io/badge/Spring_Security-6-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Flyway](https://img.shields.io/badge/Flyway-Migrations-CC0200?style=for-the-badge&logo=flyway&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-Upstash_TLS-DC382D?style=for-the-badge&logo=redis&logoColor=white)
-![Resilience4j](https://img.shields.io/badge/Resilience4j-CircuitBreaker-009688?style=for-the-badge)
-![OpenAPI 3](https://img.shields.io/badge/OpenAPI_3-Swagger_UI-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
-![Prometheus](https://img.shields.io/badge/Prometheus-Micrometer-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Multi--Stage-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
-
+  <p>
+    <img src="https://img.shields.io/badge/Java_21-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java 21" />
+    <img src="https://img.shields.io/badge/Spring_Boot-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot" />
+    <img src="https://img.shields.io/badge/Spring_Security-6DB33F?style=flat-square&logo=springsecurity&logoColor=white" alt="Spring Security" />
+    <img src="https://img.shields.io/badge/JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white" alt="JWT" />
+    <img src="https://img.shields.io/badge/PostgreSQL-316192?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+    <img src="https://img.shields.io/badge/Flyway-CC0200?style=flat-square&logo=flyway&logoColor=white" alt="Flyway" />
+    <img src="https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis" />
+    <img src="https://img.shields.io/badge/Resilience4j-111827?style=flat-square" alt="Resilience4j" />
+    <img src="https://img.shields.io/badge/OpenAPI_3-6BA539?style=flat-square&logo=openapiinitiative&logoColor=white" alt="OpenAPI 3" />
+    <img src="https://img.shields.io/badge/Prometheus-E6522C?style=flat-square&logo=prometheus&logoColor=white" alt="Prometheus" />
+    <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" />
+    <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Actions" />
+  </p>
 </div>
 
 ---
 
-## Enlaces y Acceso Interactivo
+### 🔗 Enlaces del Proyecto
 
-| Recurso | Referencia |
-|---|---|
-| **Repositorio GitHub** | https://github.com/ADRDevp/LedgerFlow |
-| **Swagger UI (punto de entrada)** | Local: `http://localhost:8080/swagger-ui.html` (la raíz `/` redirige automáticamente) · Producción en Render: `/swagger-ui.html` _(en plan gratuito puede tardar ~30–60 s en despertar tras inactividad)_ |
-| **Especificación OpenAPI 3** | `/v3/api-docs` |
-| **Colección Postman** | [docs/LedgerFlow.postman_collection.json](docs/LedgerFlow.postman_collection.json) |
-| **Arquitectura y Diagramas** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| **ADRs** | [docs/adr/](docs/adr/) |
-| **Guía de Despliegue (Neon + Upstash + Render)** | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+- **API en Producción / Swagger UI:** [https://ledgerflow-api-3fdg.onrender.com/](https://ledgerflow-api-3fdg.onrender.com/) *(ruta directa: [`/swagger-ui.html`](https://ledgerflow-api-3fdg.onrender.com/swagger-ui.html))*
+- **Health Check:** [https://ledgerflow-api-3fdg.onrender.com/api/v1/health](https://ledgerflow-api-3fdg.onrender.com/api/v1/health)
+- **Especificación OpenAPI JSON:** [https://ledgerflow-api-3fdg.onrender.com/v3/api-docs](https://ledgerflow-api-3fdg.onrender.com/v3/api-docs)
+- **Código Fuente:** [https://github.com/ADRDevp/LedgerFlow](https://github.com/ADRDevp/LedgerFlow)
+- **Documentación de Arquitectura y ADRs:** [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) · [`docs/adr/`](./docs/adr/)
 
-### Acceso para Evaluadores
-
-- **Registro público `USER`:** abierto desde **Swagger UI** (`POST /api/v1/auth/register`) o Postman. Cualquier campo `role` enviado es ignorado; siempre se asigna `USER`. Permite crear cuentas (`USD`, `EUR`, `DOP`), probar depósitos sandbox, transferencias `FX_TRANSFER`, replay/conflicto de `Idempotency-Key`, consultas FX y webhooks firmados.
-- **Credenciales `AUDITOR` / `ADMIN`:** por seguridad no se publican en el repositorio. Para probar `/api/v1/audit/**`, `/api/v1/admin/**`, reversiones `REVERSAL` o `/actuator/prometheus`, escribe a **magabriel1604@gmail.com** o contáctame en [LinkedIn](https://linkedin.com/in/gabriel-mejia-acosta-7258962aa).
+> **Nota sobre cold start:** La API está alojada en una instancia gratuita de Render; tras unos minutos de inactividad, la primera petición puede tardar aproximadamente **30–60 segundos** en despertar.
 
 ---
 
-## Arquitectura
+### 🔐 Acceso de Prueba y Seguridad
 
-La arquitectura completa (diagrama de componentes, `erDiagram` y 3 diagramas de secuencia para `FX_TRANSFER`, resolución FX resiliente y webhooks `AFTER_COMMIT`) está documentada en **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
-
-Decisiones de diseño registradas en **[docs/adr/](docs/adr/)**:
-- [ADR-001: Ledger inmutable de partida doble con `BigDecimal`](docs/adr/001-double-entry-append-only-ledger.md)
-- [ADR-002: Idempotencia SHA-256 y bloqueo pesimista ordenado](docs/adr/002-idempotency-and-pessimistic-locking.md)
-- [ADR-003: Cliente FX resiliente y degradación elegante de Redis](docs/adr/003-resilient-fx-and-graceful-redis.md)
+- **Cuenta Cliente (`USER`):** Cualquier visitante puede registrar su propia cuenta desde **Swagger UI** en `POST /api/v1/auth/register` (el rol siempre se fuerza a `USER` en el servidor), iniciar sesión en `POST /api/v1/auth/login` y probar cuentas multi-moneda, depósitos, conversiones FX, idempotencia y webhooks.
+- **Usuarios `AUDITOR` / `ADMIN`:** Por seguridad del entorno en producción, las credenciales privilegiadas no se publican en el repositorio. **Para solicitar acceso a `/api/v1/audit/**` y `/api/v1/admin/**`, por favor escríbeme:**
+  - 📧 **Correo:** [magabriel1604@gmail.com](mailto:magabriel1604@gmail.com)
+  - 💼 **LinkedIn:** [Gabriel Mejía Acosta](https://linkedin.com/in/gabriel-mejia-acosta-7258962aa)
 
 ---
 
-## Decisiones Técnicas Clave
+### 🏗️ Arquitectura del Sistema
 
-- **Partida doble *append-only*:** Cada operación genera 2 asientos (`DEBIT` y `CREDIT`) en `ledger_entries`, protegidos con `@Immutable` y triggers PL/pgSQL (`V3__ledger_entries_immutability.sql`) en PostgreSQL. Las reversiones crean asientos inversos `REVERSAL` sin modificar ni borrar historia.
-- **Precisión monetaria exacta:** Exclusivamente `BigDecimal` con `RoundingMode.HALF_EVEN` (escala `4` almacenamiento, `2` visualización, `8` tasas FX).
-- **Concurrencia sin *deadlocks*:** `@Lock(LockModeType.PESSIMISTIC_WRITE)` ordenando siempre las cuentas por `account.id` ascendente dentro de `@Transactional`. Validado con 8 hilos concurrentes en `ConcurrencyIntegrationTest`.
-- **Idempotencia obligatoria (`Idempotency-Key`):** Hash SHA-256 del payload canónico almacenado en `idempotency_keys`; mismo hash devuelve replay exacto, hash distinto responde `409 Conflict`.
-- **Resiliencia FX y Redis:** Caché Redis (`fx:<BASE>:<QUOTE>`) → API externa protegida con Resilience4j (`@TimeLimiter`, `@Retry`, `@CircuitBreaker`) → fallback a PostgreSQL marcado `stale: true`. `RedisUrlNormalizer` convierte automáticamente `redis://*.upstash.io` a `rediss://` TLS y degrada limpiamente si Redis no responde.
-- **Errores RFC 7807 (`ProblemDetail`):** Respuestas uniformes (`400`, `401`, `403`, `404`, `409`, `422`, `429`) con `code`, `instance`, `timestamp` y `errors` para `@Valid`.
+Proyecto **100 % backend** enfocado en arquitectura empresarial e integridad transaccional, utilizando **Swagger UI** como consola interactiva principal.
 
----
+```mermaid
+flowchart LR
+    Client["Cliente REST / Swagger UI"]
+    API["LedgerFlow API\n(Java 21 + Spring Boot)\nRender (Docker)"]
+    PG[("PostgreSQL\nNeon + Flyway")]
+    Redis[("Redis TLS\nUpstash")]
+    FX["REST API Externa FX\n(Resilience4j)"]
+    WH["Receptores Webhook\n(HMAC-SHA256)"]
 
-## Seguridad
-
-- **JWT stateless HS256** con rotación de `refresh_tokens` (solo se almacena hash SHA-256 en DB) y detección de reúso que revoca sesiones activas del usuario.
-- **RBAC estricto:** `USER`, `AUDITOR` y `ADMIN` con `@EnableMethodSecurity` y `ADMIN` provisionado exclusivamente por variables de entorno (`AdminSeeder`).
-- **Rate limiting:** `15 req/min` por IP en `/api/v1/auth/**` y `100 req/min` por usuario/IP en `/api/v1/**` (Redis con fallback automático en memoria), respondiendo `429 ProblemDetail` + `Retry-After`.
-- **Webhooks salientes firmados:** `HMAC-SHA256` (`X-LedgerFlow-Signature: sha256=<hmac_hex>`, `X-LedgerFlow-Timestamp`), secreto devuelto una sola vez y cifrado en DB con **AES-256-GCM** (`WEBHOOK_ENCRYPTION_KEY`), y validador anti-SSRF que bloquea IPs privadas/loopback/link-local/CGNAT en producción.
-- **Exportación CSV segura:** neutralización de *CSV formula injection* (`=`, `+`, `-`, `@`, `\t`).
-
----
-
-## Observabilidad
-
-- **Health checks:** `GET /api/v1/health` (estado de PostgreSQL, Redis y FX + conteo de tasas `SEED_FALLBACK`) y `GET /actuator/health` (públicos).
-- **Métricas Prometheus (`GET /actuator/prometheus`, solo `ADMIN`):**
-  - `ledgerflow.transactions.total` (`type`, `status`, `currency`)
-  - `ledgerflow.fx.fallback.total` (`reason`)
-  - `ledgerflow.webhooks.delivery.total` (`status`)
-- **Trazabilidad:** `X-Correlation-Id` propagado/generado en cada petición y enlazado a `MDC` (`correlationId`) en los logs estructurados.
-- **Auditoría:** `GET /api/v1/audit/logs` (`AUDITOR` / `ADMIN`) paginado y filtrable.
-
----
-
-## Ejecución Local (Docker en WSL + PowerShell)
-
-### 1. Configurar variables de entorno y levantar PostgreSQL / Redis
-
-```powershell
-Copy-Item .env.example .env
-docker compose up -d
+    Client -->|REST JSON + JWT + Idempotency-Key| API
+    API -->|Transacciones & Locks Ordenados| PG
+    API -->|Caché FX & Rate Limiting| Redis
+    API -->|Circuit Breaker + Retry + Fallback| FX
+    API -->|AFTER_COMMIT + Retry Exponencial| WH
 ```
 
-Puertos locales:
-- **PostgreSQL 16:** `localhost:5434` (`ledgerflow`)
-- **Redis 7:** `localhost:6381`
+---
 
-### 2. Ejecutar suite completa de pruebas y empaquetado (Java 21)
+### 🧠 Decisiones Técnicas Clave
 
-```powershell
-./mvnw.cmd -B clean verify
+1. **Contabilidad de Partida Doble Inmutable:**
+   - La tabla `ledger_entries` es *append-only* (`DEBIT` / `CREDIT`). Las reversiones generan un asiento inverso (`REVERSAL`) sin editar ni eliminar registros históricos.
+   - Todo cálculo monetario utiliza `BigDecimal` con `RoundingMode.HALF_EVEN` (sin `float` ni `double`).
+2. **Idempotencia y Control de Concurrencia:**
+   - Las operaciones de escritura monetaria exigen la cabecera `Idempotency-Key`. El backend valida el hash SHA-256 del cuerpo: si la clave se repite con el mismo payload, devuelve la respuesta almacenada sin duplicar movimientos; si el payload cambia, responde `409 Conflict`.
+   - Las transferencias aplican `@Lock(LockModeType.PESSIMISTIC_WRITE)` ordenando siempre por `account.id` ascendente para prevenir *deadlocks* y *double-spending*.
+3. **Resiliencia FX y Degradación Elegante de Redis:**
+   - El cliente REST externo de divisas (`USD`, `EUR`, `DOP`) está protegido con **Resilience4j** (`@CircuitBreaker` y `@Retry`), resolviendo tasas en orden: caché Redis (`rediss://`) → API externa → último snapshot en PostgreSQL (`stale: true`).
+   - Si Redis no está disponible temporalmente, la API continúa operando sobre PostgreSQL registrando advertencias en logs.
+4. **Seguridad, Errores y Webhooks:**
+   - Autenticación stateless JWT (`HS256`) con rotación de refresh tokens (almacenados como hash SHA-256), RBAC (`USER`, `AUDITOR`, `ADMIN`), rate limiting y respuestas de error estandarizadas bajo **RFC 7807 (`ProblemDetail`)**.
+   - Webhooks salientes emitidos tras `AFTER_COMMIT`, firmados con `HMAC-SHA256` (`X-LedgerFlow-Signature`), protección básica SSRF y reintentos exponenciales persistidos en `webhook_deliveries`.
+5. **Observabilidad y Trazabilidad:**
+   - `X-Correlation-Id` en `MDC`, métricas Prometheus vía Spring Boot Actuator (`/actuator/health`, `/actuator/prometheus`) y registro de auditoría en `audit_logs`.
+
+---
+
+### 🧪 Guía Rápida en Swagger UI (4 pasos)
+
+1. Abre [https://ledgerflow-api-3fdg.onrender.com/](https://ledgerflow-api-3fdg.onrender.com/) y ejecuta `POST /api/v1/auth/register` para crear tu cuenta `USER`.
+2. Ejecuta `POST /api/v1/auth/login` y copia el `accessToken`.
+3. Pulsa **Authorize** (arriba a la derecha), pega el token **sin** el prefijo `Bearer ` y confirma.
+4. Crea cuentas en `USD` y `DOP` (`POST /api/v1/accounts`), abona saldo (`POST /api/v1/transactions/deposits`), ejecuta una transferencia FX (`POST /api/v1/transactions/transfers`) con cabecera `Idempotency-Key`, reenvía la misma clave para verificar la respuesta cacheada y luego cambia el monto para comprobar el `409 Conflict`.
+
+---
+
+### 📂 Estructura del Repositorio
+
+```text
+LedgerFlow/
+├── src/main/java/com/adrdevp/ledgerflow/ # Controllers, servicios, seguridad, FX, webhooks y config
+├── src/main/resources/db/migration/      # Migraciones Flyway (V1__init_schema.sql, V2__seed_fx_fallback_rates.sql)
+├── src/test/java/                        # Pruebas unitarias e integración (JUnit 5, Mockito, MockMvc)
+├── docs/                                 # ARCHITECTURE.md, DEPLOYMENT.md y adr/
+├── .github/workflows/ci.yml              # Pipeline CI (pruebas Maven + docker build)
+├── docker-compose.yml                    # PostgreSQL 16 y Redis 7 para desarrollo local
+├── Dockerfile                            # Build multi-stage optimizado para instancias de 512 MB RAM
+└── render.yaml                           # Blueprint de despliegue en Render
 ```
 
-### 3. Iniciar la API en perfil `dev`
+---
 
-```powershell
-./mvnw.cmd spring-boot:run
-```
+### 🚀 Ejecución Local (WSL Docker + PowerShell)
 
-Abre **http://localhost:8080/** (redirige automáticamente a Swagger UI) y sigue los 4 pasos de la guía rápida para probar la API. También puedes importar [`docs/LedgerFlow.postman_collection.json`](docs/LedgerFlow.postman_collection.json) en Postman.
+1. **Clonar el repositorio:**
+   ```powershell
+   git clone [https://github.com/ADRDevp/LedgerFlow.git](https://github.com/ADRDevp/LedgerFlow.git)
+   cd LedgerFlow
+   ```
+2. **Levantar PostgreSQL y Redis en Docker:**
+   ```bash
+   docker compose up -d
+   ```
+3. **Configurar variables de entorno:**
+   Copia `.env.example` a `.env` y define tus claves locales (`JWT_SECRET`, `WEBHOOK_ENCRYPTION_KEY`, `DB_JDBC_URL` / `REDIS_URL` y, opcionalmente, `ADMIN_EMAIL` / `ADMIN_PASSWORD`).
+4. **Ejecutar pruebas y levantar la API:**
+   ```powershell
+   mvn -B test
+   mvn spring-boot:run
+   ```
+5. **Abrir Swagger UI local:** `http://localhost:8080/swagger-ui.html`
