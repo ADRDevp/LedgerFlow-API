@@ -1,0 +1,14 @@
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    root: INFO
+    com.adrdevp.ledgerflow: INFO
