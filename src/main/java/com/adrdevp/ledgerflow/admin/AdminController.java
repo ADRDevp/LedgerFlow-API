@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/admin")
-@Tag(name = "Administration", description = "Operational metrics, transaction search, and CSV export")
+@Tag(name = "07. Audit & Admin", description = "Immutable audit logs, operational metrics, transaction search, and CSV export (AUDITOR / ADMIN)")
 public class AdminController {
 
     private final AdminService adminService;

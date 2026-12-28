@@ -48,7 +48,8 @@ Esta guía describe cómo desplegar **LedgerFlow API** en producción gratuita u
 | `WEBHOOK_ENCRYPTION_KEY` | Secreto aleatorio ≥ 32 caracteres usado para derivar la clave AES-256-GCM que cifra los secretos de webhooks en DB |
 | `ADMIN_EMAIL` | Correo del administrador inicial |
 | `ADMIN_PASSWORD` | Contraseña fuerte (mínimo 8 caracteres, mayúscula, minúscula, número y símbolo) |
-| `CLIENT_ORIGIN` | Origen permitido por CORS (ej. `https://tu-frontend.vercel.app`, o múltiples separados por coma) |
+
+> **Nota sobre CORS:** Swagger UI se sirve desde el mismo origen del backend, por lo que no se requiere habilitar CORS por defecto. Si en algún momento necesitas consumir la API desde un cliente externo en navegador, puedes definir opcionalmente la variable `CORS_ALLOWED_ORIGINS` (lista separada por comas).
 
 ---
 

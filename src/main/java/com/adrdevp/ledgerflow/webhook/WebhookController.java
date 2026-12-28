@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/webhooks")
-@Tag(name = "Webhooks", description = "Outgoing HMAC-SHA256 signed webhook subscriptions and delivery logs")
+@Tag(name = "06. Webhooks", description = "Outgoing HMAC-SHA256 signed webhook subscriptions and delivery logs")
 public class WebhookController {
 
     private final WebhookService webhookService;

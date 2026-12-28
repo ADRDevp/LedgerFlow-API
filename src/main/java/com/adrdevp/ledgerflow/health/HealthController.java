@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1")
-@Tag(name = "Health", description = "System dependency health diagnostics")
+@Tag(name = "01. Health", description = "System dependency health diagnostics (PostgreSQL, Redis, FX)")
 public class HealthController {
 
     private final HealthCheckService healthCheckService;

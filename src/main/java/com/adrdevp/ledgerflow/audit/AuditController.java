@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/audit")
-@Tag(name = "Audit", description = "Immutable audit trail inspection (AUDITOR / ADMIN)")
+@Tag(name = "07. Audit & Admin", description = "Immutable audit logs, operational metrics, transaction search, and CSV export (AUDITOR / ADMIN)")
 public class AuditController {
 
     private final AuditService auditService;

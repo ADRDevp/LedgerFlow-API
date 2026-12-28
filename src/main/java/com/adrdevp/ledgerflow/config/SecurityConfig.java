@@ -47,7 +47,7 @@ public class SecurityConfig {
                         .accessDeniedHandler(accessDeniedHandler)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/v1/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/api/v1/health").permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/register",
@@ -77,10 +77,10 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource(LedgerFlowProperties properties) {
         CorsConfiguration config = new CorsConfiguration();
-        String configuredOrigin = properties.cors() != null ? properties.cors().clientOrigin() : null;
-        List<String> origins = configuredOrigin == null || configuredOrigin.isBlank()
-                ? List.of("http://localhost:5173")
-                : Arrays.stream(configuredOrigin.split(","))
+        String configuredOrigins = properties.cors() != null ? properties.cors().allowedOrigins() : null;
+        List<String> origins = (configuredOrigins == null || configuredOrigins.isBlank())
+                ? List.of()
+                : Arrays.stream(configuredOrigins.split(","))
                         .map(String::trim)
                         .filter(origin -> !origin.isEmpty())
                         .toList();

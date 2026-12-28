@@ -72,7 +72,7 @@ public record LedgerFlowProperties(
     }
 
     public record Cors(
-            String clientOrigin
+            String allowedOrigins
     ) {
     }
 }

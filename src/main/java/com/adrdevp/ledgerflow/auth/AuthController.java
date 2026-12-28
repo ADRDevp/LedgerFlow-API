@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/auth")
-@Tag(name = "Authentication", description = "JWT authentication and refresh token rotation")
+@Tag(name = "02. Auth", description = "JWT authentication and refresh token rotation")
 public class AuthController {
 
     private final AuthService authService;

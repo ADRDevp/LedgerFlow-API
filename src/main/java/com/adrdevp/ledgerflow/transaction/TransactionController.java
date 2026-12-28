@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/transactions")
-@Tag(name = "Transactions", description = "Atomic double-entry ledger operations with idempotency")
+@Tag(name = "04. Transactions", description = "Atomic double-entry ledger operations with mandatory Idempotency-Key")
 public class TransactionController {
 
     public static final String IDEMPOTENCY_HEADER = "Idempotency-Key";

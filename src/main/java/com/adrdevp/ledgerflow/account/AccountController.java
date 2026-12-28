@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/accounts")
-@Tag(name = "Accounts", description = "Multi-currency accounts and statements")
+@Tag(name = "03. Accounts", description = "Multi-currency accounts and paginated statements")
 public class AccountController {
 
     private final AccountService accountService;

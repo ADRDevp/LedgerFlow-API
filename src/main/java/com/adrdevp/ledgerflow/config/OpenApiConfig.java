@@ -1,5 +1,6 @@
 package com.adrdevp.ledgerflow.config;
 
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
@@ -22,6 +23,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
+@OpenAPIDefinition
 public class OpenApiConfig {
 
     private static final String BEARER_SCHEME_NAME = "bearerAuth";
@@ -29,17 +31,22 @@ public class OpenApiConfig {
     private static final String PROBLEM_JSON_MEDIA_TYPE = "application/problem+json";
 
     private static final String ARCHITECTURAL_DESCRIPTION = """
-            Production-oriented multi-currency **double-entry ledger** backend built with Java 21, Spring Boot 3.5, \
-            Spring Security 6, PostgreSQL (Flyway), Redis (Upstash TLS compatible), Resilience4j, and Micrometer.
+            API backend 100 % Java 21 + Spring Boot 3.5 que implementa un **motor contable multi-moneda de partida doble** \
+            con idempotencia estricta, concurrencia libre de *deadlocks*, tasas FX resilientes y webhooks firmados `HMAC-SHA256`.
 
-            ### Key Architectural Guarantees
-            - **Stateless JWT & RBAC:** HS256 access tokens with SHA-256 refresh token rotation and reuse detection. Roles: `USER`, `AUDITOR`, `ADMIN`.
-            - **Double-Entry Accounting:** Every monetary mutation inserts two immutable append-only `ledger_entries` (`DEBIT` and `CREDIT`) using `BigDecimal` (`HALF_EVEN`). Reversals create compensating `REVERSAL` entries without mutating history.
-            - **Concurrency & Deadlock Safety:** `PESSIMISTIC_WRITE` row locks acquired in ascending account `UUID` order inside `@Transactional`.
-            - **Mandatory Idempotency:** Write endpoints under `POST /api/v1/transactions/**` require the `Idempotency-Key` header (max 128 chars). Replays with identical payload hash return the stored response; conflicting payloads return `409 Conflict`.
-            - **Resilient FX:** Redis cache (`fx:<BASE>:<QUOTE>`) → external REST API protected by Resilience4j (`CircuitBreaker`, `Retry`, `TimeLimiter`) → PostgreSQL fallback marked `stale: true`.
-            - **Signed Webhooks:** Outgoing `HMAC-SHA256` signed deliveries (`X-LedgerFlow-Signature`, `X-LedgerFlow-Timestamp`) dispatched `AFTER_COMMIT` with SSRF validation and exponential backoff retries.
-            - **Observability & Errors:** Every request echoes/generates `X-Correlation-Id` (MDC logging) and all errors conform to RFC 7807 `ProblemDetail`.
+            ### Guía Rápida para Evaluadores (4 pasos)
+            1. **Registrar una cuenta `USER`:** ejecuta `POST /api/v1/auth/register` (cualquier campo `role` enviado es ignorado; siempre se asigna `USER`).
+            2. **Obtener JWT:** ejecuta `POST /api/v1/auth/login` y copia el `accessToken`.
+            3. **Autorizar Swagger UI:** pulsa el botón **Authorize** arriba a la derecha y pega el `accessToken` (sin el prefijo `Bearer `).
+            4. **Probar el motor contable:** crea cuentas (`USD`, `EUR`, `DOP`), ejecuta depósitos y transferencias cross-currency `FX_TRANSFER` con la cabecera `Idempotency-Key`, reenvía la misma clave para comprobar el replay exacto (o cambia el monto para ver el `409 Conflict`) y explora `/api/v1/fx/**` y `/api/v1/webhooks/**`.
+
+            ### Garantías de Arquitectura
+            - **Partida doble inmutable (`append-only`):** cada movimiento inserta 2 filas (`DEBIT` y `CREDIT`) en `ledger_entries` usando `BigDecimal` (`HALF_EVEN`). En PostgreSQL, triggers bloquean `UPDATE` y `DELETE`; las reversiones generan asientos `REVERSAL`.
+            - **Concurrencia segura:** `@Lock(LockModeType.PESSIMISTIC_WRITE)` ordenando siempre por `account.id` ascendente dentro de `@Transactional`.
+            - **Idempotencia obligatoria:** `POST /api/v1/transactions/**` exige `Idempotency-Key` con hash SHA-256 del payload canónico.
+            - **Resiliencia FX y Redis:** caché `fx:<BASE>:<QUOTE>` en Redis (Upstash TLS `rediss://`) → Resilience4j (`CircuitBreaker`, `Retry`, `TimeLimiter`) → fallback a PostgreSQL marcado `stale: true`.
+            - **Errores estandarizados:** respuestas `400`, `401`, `403`, `404`, `409`, `422` y `429` en formato **RFC 7807 `ProblemDetail`** con `X-Correlation-Id` en cada petición.
+            - **Acceso `AUDITOR` / `ADMIN`:** solicita credenciales de evaluación en `magabriel1604@gmail.com` o LinkedIn.
             """;
 
     @Bean
@@ -62,8 +69,7 @@ public class OpenApiConfig {
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("bearer")
                                 .bearerFormat("JWT")
-                                .description("Provide a valid HS256 JWT access token obtained from POST /api/v1/auth/login"))
-                        .addSchemas(PROBLEM_DETAIL_SCHEMA_NAME, buildProblemDetailSchema()));
+                                .description("Provide a valid HS256 JWT access token obtained from POST /api/v1/auth/login")));
     }
 
     @Bean

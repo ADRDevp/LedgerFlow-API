@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/fx")
 @Validated
-@Tag(name = "Foreign Exchange", description = "Resilient exchange rates, conversions, and sync")
+@Tag(name = "05. FX Rates", description = "Resilient exchange rates, conversions, and manual sync")
 public class FxController {
 
     private final FxService fxService;

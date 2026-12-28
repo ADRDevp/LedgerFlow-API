@@ -65,6 +65,10 @@ class AdminAuditObservabilityIntegrationTest {
 
     @Test
     void openApiAndSwaggerUiArePublicAndIncludeExpectedMetadata() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(header().string("Location", "/swagger-ui.html"));
+
         MvcResult docsResult = mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.info.title").value("LedgerFlow API"))
@@ -74,7 +78,17 @@ class AdminAuditObservabilityIntegrationTest {
                 .andExpect(jsonPath("$.components.schemas.ProblemDetail").exists())
                 .andReturn();
 
-        assertThat(docsResult.getResponse().getContentAsString()).contains("Idempotency-Key");
+        String docsJson = docsResult.getResponse().getContentAsString();
+        assertThat(docsJson).contains(
+                "Idempotency-Key",
+                "01. Health",
+                "02. Auth",
+                "03. Accounts",
+                "04. Transactions",
+                "05. FX Rates",
+                "06. Webhooks",
+                "07. Audit & Admin"
+        );
 
         mockMvc.perform(get("/swagger-ui.html"))
                 .andExpect(status().is3xxRedirection());
