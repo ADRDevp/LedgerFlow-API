@@ -1,0 +1,275 @@
+{
+  "info": {
+    "name": "LedgerFlow API",
+    "description": "End-to-end verification flow: Auth -> Multi-Currency Accounts -> Deposit -> FX Conversion -> FX Transfer -> Idempotency Replay & Conflict -> Signed Webhooks -> Refresh Rotation & Logout.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "userEmail", "value": "maria.demo@example.com" },
+    { "key": "userPassword", "value": "Str0ng!Pass2026" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "usdAccountId", "value": "" },
+    { "key": "dopAccountId", "value": "" },
+    { "key": "fxIdempotencyKey", "value": "demo-fx-transfer-001" },
+    { "key": "webhookId", "value": "" },
+    { "key": "webhookSecret", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/health"
+      }
+    },
+    {
+      "name": "02. Register USER (ignores role escalation)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"María Pérez\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\",\n  \"role\": \"ADMIN\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/register"
+      }
+    },
+    {
+      "name": "03. Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "if (res.accessToken) pm.collectionVariables.set('accessToken', res.accessToken);",
+              "if (res.refreshToken) pm.collectionVariables.set('refreshToken', res.refreshToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "04. Me (Authenticated Profile)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/auth/me"
+      }
+    },
+    {
+      "name": "05. Create USD Account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "if (res.id) pm.collectionVariables.set('usdAccountId', res.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"currency\": \"USD\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/accounts"
+      }
+    },
+    {
+      "name": "06. Create DOP Account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "if (res.id) pm.collectionVariables.set('dopAccountId', res.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"currency\": \"DOP\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/accounts"
+      }
+    },
+    {
+      "name": "07. Deposit 500.00 USD",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "demo-deposit-usd-001" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"accountId\": \"{{usdAccountId}}\",\n  \"amount\": 500.00,\n  \"description\": \"Initial sandbox deposit\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/transactions/deposits"
+      }
+    },
+    {
+      "name": "08. Preview FX Conversion (USD -> DOP)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/fx/convert?from=USD&to=DOP&amount=100"
+      }
+    },
+    {
+      "name": "09. FX Transfer (100.00 USD -> DOP)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{fxIdempotencyKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sourceAccountId\": \"{{usdAccountId}}\",\n  \"targetAccountId\": \"{{dopAccountId}}\",\n  \"amount\": 100.00,\n  \"description\": \"Cross-currency FX transfer\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/transactions/transfers"
+      }
+    },
+    {
+      "name": "10. Idempotent Replay (same key & body -> 201 cached)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{fxIdempotencyKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sourceAccountId\": \"{{usdAccountId}}\",\n  \"targetAccountId\": \"{{dopAccountId}}\",\n  \"amount\": 100.00,\n  \"description\": \"Cross-currency FX transfer\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/transactions/transfers"
+      }
+    },
+    {
+      "name": "11. Idempotency Conflict (same key, different amount -> 409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{fxIdempotencyKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sourceAccountId\": \"{{usdAccountId}}\",\n  \"targetAccountId\": \"{{dopAccountId}}\",\n  \"amount\": 250.00,\n  \"description\": \"Tampered amount\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/transactions/transfers"
+      }
+    },
+    {
+      "name": "12. USD Account Statement (Paginated)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/accounts/{{usdAccountId}}/statement?page=0&size=20"
+      }
+    },
+    {
+      "name": "13. Register Signed Webhook (returns secret once)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "if (res.id) pm.collectionVariables.set('webhookId', res.id);",
+              "if (res.secret) pm.collectionVariables.set('webhookSecret', res.secret);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"targetUrl\": \"https://webhook.site/replace-with-your-url\",\n  \"events\": [\"TRANSACTION_POSTED\", \"TRANSACTION_REVERSED\", \"ACCOUNT_FROZEN\"]\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/webhooks"
+      }
+    },
+    {
+      "name": "14. List Webhook Deliveries",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/webhooks/{{webhookId}}/deliveries?page=0&size=20"
+      }
+    },
+    {
+      "name": "15. Refresh Token Rotation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "if (res.accessToken) pm.collectionVariables.set('accessToken', res.accessToken);",
+              "if (res.refreshToken) pm.collectionVariables.set('refreshToken', res.refreshToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/refresh"
+      }
+    },
+    {
+      "name": "16. Logout (Revoke Refresh Token)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/logout"
+      }
+    }
+  ]
+}

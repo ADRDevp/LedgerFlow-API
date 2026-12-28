@@ -9,6 +9,7 @@ import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.http.ResponseEntity;
@@ -36,7 +37,7 @@ public class HealthCheckService {
             DataSource dataSource,
             JdbcTemplate jdbcTemplate,
             ObjectProvider<RedisConnectionFactory> redisConnectionFactoryProvider,
-            RestClient fxRestClient,
+            @Qualifier("fxRestClient") RestClient fxRestClient,
             LedgerFlowProperties properties
     ) {
         this.dataSource = dataSource;
@@ -138,8 +139,11 @@ public class HealthCheckService {
 
         long start = System.nanoTime();
         try {
+            String probePath = baseUrl.trim().replaceAll("/+$", "").endsWith("/latest")
+                    ? "/USD"
+                    : "/latest/USD";
             ResponseEntity<Void> response = fxRestClient.get()
-                    .uri("/latest/USD")
+                    .uri(probePath)
                     .retrieve()
                     .toBodilessEntity();
             details.put("latencyMs", elapsedMs(start));

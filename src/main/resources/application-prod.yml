@@ -12,3 +12,7 @@ logging:
   level:
     root: INFO
     com.adrdevp.ledgerflow: INFO
+
+ledgerflow:
+  webhook:
+    allow-localhost: false

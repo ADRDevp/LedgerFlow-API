@@ -39,10 +39,14 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,prometheus,metrics
+        include: health,info,prometheus
   endpoint:
     health:
       show-details: when-authorized
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%thread] [correlationId=%X{correlationId:-none}] %logger{36} - %msg%n"
 
 springdoc:
   api-docs:
@@ -60,6 +64,17 @@ resilience4j:
         failure-rate-threshold: 50
         wait-duration-in-open-state: 30s
         permitted-number-of-calls-in-half-open-state: 3
+  retry:
+    instances:
+      fxProvider:
+        max-attempts: 3
+        wait-duration: 500ms
+        enable-exponential-backoff: true
+  timelimiter:
+    instances:
+      fxProvider:
+        timeout-duration: 4s
+        cancel-running-future: true
 
 ledgerflow:
   jwt:
@@ -67,10 +82,32 @@ ledgerflow:
     access-exp-minutes: ${JWT_ACCESS_EXP_MINUTES:30}
     refresh-exp-days: ${JWT_REFRESH_EXP_DAYS:7}
   fx:
-    api-base-url: ${FX_API_BASE_URL:https://open.er-api.com/v6}
+    api-base-url: ${FX_API_BASE_URL:https://open.er-api.com/v6/latest}
     sync-enabled: ${FX_SYNC_ENABLED:true}
+    cache-ttl-minutes: ${FX_CACHE_TTL_MINUTES:30}
+    connect-timeout-ms: 2500
+    read-timeout-ms: 3500
+  redis:
+    url: ${REDIS_URL:redis://localhost:6381}
+    timeout-ms: 2000
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    auth-requests-per-minute: 15
+    general-requests-per-minute: 100
+  webhook:
+    encryption-key: ${WEBHOOK_ENCRYPTION_KEY:dev-only-webhook-encryption-key-change-in-production}
+    allow-localhost: false
+    max-attempts: 5
+    retry-base-delay-seconds: 30
+    retry-poll-ms: 30000
   admin:
-    email: ${ADMIN_EMAIL:admin@ledgerflow.local}
-    password: ${ADMIN_PASSWORD:ChangeMeAdmin123!}
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+  sandbox:
+    self-deposit-enabled: ${SANDBOX_SELF_DEPOSIT_ENABLED:false}
+  dev-demo:
+    enabled: false
+    email: ${DEV_DEMO_EMAIL:}
+    password: ${DEV_DEMO_PASSWORD:}
   cors:
     client-origin: ${CLIENT_ORIGIN:http://localhost:5173}

@@ -10,3 +10,13 @@ springdoc:
 logging:
   level:
     com.adrdevp.ledgerflow: DEBUG
+
+ledgerflow:
+  sandbox:
+    self-deposit-enabled: true
+  dev-demo:
+    enabled: true
+    email: ${DEV_DEMO_EMAIL:demo@ledgerflow.local}
+    password: ${DEV_DEMO_PASSWORD:}
+  webhook:
+    allow-localhost: true

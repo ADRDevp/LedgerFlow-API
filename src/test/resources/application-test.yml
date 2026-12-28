@@ -21,3 +21,10 @@ management:
 ledgerflow:
   fx:
     sync-enabled: false
+  sandbox:
+    self-deposit-enabled: true
+  dev-demo:
+    enabled: false
+  webhook:
+    allow-localhost: true
+    retry-poll-ms: 3600000
